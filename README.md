@@ -5,6 +5,7 @@ C++ utility library, with many parts striving to replicate functionality of Rust
 Some highlights include:
 * [`asp::iter`](#iterators) - a feature-rich, extensive iterator implementation that allows chaining various iterator methods
 * [`asp::fs`](#filesystem) - lightweight reimplementation of `std::filesystem`, using simple UTF-8 paths, convenient buffered & unbuffered file IO, and more
+* [`asp::str`](#strings) - helpers that make common string operations easier, like trim, split, case conversion and formatting
 * `asp::time` - ways to obtain and tinker with system/monotonic time as well as just durations, far more convenient than `std::chrono`
 * `asp::SmallVec<T, N>` - a growable container that can store up to N elements inline until falling back to heap allocation
 * `asp::Mutex<T>` - a convenient wrapper type that stores a value and provides a way to access it via a RAII guard
@@ -277,6 +278,68 @@ for (auto s : asp::iter::splitWhitespace("hi this is a string")) {
 ```
 
 This does not scan the whole string at once, instead it scans until the next space and moves the cursor, again and again as the loop goes. This makes `asp::iter` iterators a zero-cost abstraction that's just as fast as manual loops, but without the extra boilerplate.
+
+# Strings
+
+`asp::str` has helpers for common string stuff, mostly working on `std::string_view`. Everything is ASCII-only. Searches give you `std::optional` instead of `npos`, and there are replacements for the `<cctype>` functions that don't break on negative chars.
+
+Here are some examples of what you can do with strings:
+
+```cpp
+#include <asp/str.hpp>
+
+// trimming and blank checks
+auto s = asp::str::trim("  hello world  ");            // "hello world"
+auto left = asp::str::trimStart("  hi  ");              // "hi  "
+auto right = asp::str::trimEnd("  hi  ");               // "  hi"
+auto blank = asp::str::isBlank(" \t\n");                // true
+
+// prefix/suffix and splitting
+auto rest = asp::str::stripPrefix("foobar", "foo");     // "bar"
+auto head = asp::str::stripSuffix("foobar", "bar");     // "foo"
+auto [k, v] = *asp::str::splitOnce("key=value", "=");   // "key", "value"
+auto [dir, file] = *asp::str::rsplitOnce("a/b", "/");   // "a", "b"
+
+// searching (returns std::optional)
+auto pos = asp::str::find("hello world", "world");      // 6
+auto last = asp::str::rfind("abab", "ab");              // 2
+auto any = asp::str::findAnyOf("hello", "lo");          // 2
+auto other = asp::str::findNotAnyOf("  x", " ");        // 2
+auto n = asp::str::count("ababab", "ab");               // 3
+auto has = asp::str::contains("hello", "ell");          // true
+auto ascii = asp::str::isAscii("hello");                // true
+
+// slicing and case conversion
+auto part = asp::str::slice("hello", 1, -1);            // "ell"
+auto lower = asp::str::toLower("HeLLo");                // "hello"
+auto upper = asp::str::toUpper("HeLLo");                // "HELLO"
+auto eq = asp::str::equalsIgnoreCase("Hello", "hELLO"); // true
+auto snake = asp::str::toSnakeCase("HTTPServer");       // "http_server"
+auto kebab = asp::str::toKebabCase("HTTPServer");       // "http-server"
+auto pascal = asp::str::toPascalCase("http_server");    // "HttpServer"
+auto camel = asp::str::toCamelCase("http_server");      // "httpServer"
+
+// replacing and formatting
+auto replaced = asp::str::replaceAll("a-b-c", "-", "+"); // "a+b+c"
+auto first = asp::str::replaceFirst("a-b-c", "-", "+");  // "a+b-c"
+auto some = asp::str::replaceN("aaaa", "a", "b", 2);     // "bbaa"
+auto joined = asp::str::strCat("n=", 5, " ", 1.5);       // "n=5 1.5"
+auto shortened = asp::str::shorten("hello world", 8, "..."); // "hello..."
+
+// character checks (replacements for <cctype>, safe on negative chars)
+auto alpha = asp::str::isAlpha('a');          // true
+auto alnum = asp::str::isAlnum('3');          // true
+auto hex = asp::str::isHexDigit('F');         // true
+auto punct = asp::str::isPunct('!');          // true
+auto space = asp::str::isSpace('\t');         // true
+auto up = asp::str::toUpper('z');             // 'Z'
+auto down = asp::str::toLower('A');           // 'a'
+
+// escaping
+auto escaped = asp::str::escapeDefault(std::string_view("a\n\x01", 3)); // a\n\x01
+```
+
+For iterating over lines, splitting and joining strings, see [`asp::iter`](#iterators).
 
 # Filesystem
 
