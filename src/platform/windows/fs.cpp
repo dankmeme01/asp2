@@ -161,6 +161,11 @@ Result<Path> Path::fromWideResult(std::wstring_view path) {
     return Ok(Path(std::move(utf8)));
 }
 
+Result<Path> Path::fromSystemEncodingResult(std::string_view path) {
+    GEODE_UNWRAP_INTO(auto utf8, acpToUtf8(path));
+    return Ok(Path(std::move(utf8)));
+}
+
 Result<Path> Path::cwd() {
     std::array<wchar_t, 1024> buf;
     auto n = GetCurrentDirectoryW(buf.size(), buf.data());

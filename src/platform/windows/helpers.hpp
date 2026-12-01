@@ -62,6 +62,20 @@ static Result<std::string> wideToUtf8(std::wstring_view wide) {
     return Ok(std::move(utf8));
 }
 
+static Result<std::string> acpToUtf8(std::string_view acp) {
+    if (acp.empty()) return Ok(std::string{});
+
+    int size = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, acp.data(), (int)acp.size(), nullptr, 0);
+    if (size == 0) {
+        return Err(Error::fromLastOsError("Unable to convert from CP_ACP to UTF-8"));
+    }
+
+    std::wstring wide(size, L'\0');
+    MultiByteToWideChar(CP_ACP, 0, acp.data(), (int)acp.size(), wide.data(), size);
+
+    return wideToUtf8(wide);
+}
+
 static Result<std::wstring> utf8ToWide(std::string_view utf8) {
     if (utf8.empty()) return Ok(std::wstring{});
 

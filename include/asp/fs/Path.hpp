@@ -310,6 +310,16 @@ public:
     static Path fromWide(std::wstring_view path) {
         return fromWideResult(path).unwrapOrDefault();
     }
+
+    /// Converts the string of arbitrary system encoding (CP_ACP) to a UTF-8 path, may fail if conversion fails.
+    static Result<Path> fromSystemEncodingResult(std::string_view path);
+
+    /// Converts the string of arbitrary system encoding (CP_ACP) to a UTF-8 path, returns empty path if conversion fails.
+    /// This should always be called to create a path from a string that is NOT guaranteed to be UTF-8.
+    /// Creating a path from such string directly will cause unexpected behavior.
+    static Path fromSystemEncoding(std::string_view path) {
+        return fromSystemEncodingResult(path).unwrapOrDefault();
+    }
 #endif
 
     static Path fromStdPath(const auto& stdPath);
