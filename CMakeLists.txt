@@ -51,7 +51,7 @@ if (NOT TARGET GeodeResult)
     CPMAddPackage("gh:geode-sdk/result@1.5.0")
 endif()
 if (NOT TARGET std23::nontype_functional)
-    CPMAddPackage("gh:geode-sdk/nontype_functional#6d1d08c")
+    CPMAddPackage("gh:geode-sdk/nontype_functional#7f190cd")
 endif()
 
 target_link_libraries(asp PUBLIC GeodeResult fmt::fmt std23::nontype_functional)
