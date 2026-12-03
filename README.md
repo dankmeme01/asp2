@@ -281,7 +281,7 @@ This does not scan the whole string at once, instead it scans until the next spa
 
 # Strings
 
-`asp::str` has helpers for common string stuff, mostly working on `std::string_view`. Everything is ASCII-only. Searches give you `std::optional` instead of `npos`, and there are replacements for the `<cctype>` functions that don't break on negative chars.
+`asp::str` provides helpers for common string operations, mostly working on `std::string_view`. Everything is ASCII-only and locale-independent. Searches return `std::optional` instead of `npos`, and unlike the standard library's `<cctype>` functions, the character checks are safe to use with negative `char`, preventing the undefined behavior those functions would cause.
 
 Here are some examples of what you can do with strings:
 
@@ -289,54 +289,54 @@ Here are some examples of what you can do with strings:
 #include <asp/str.hpp>
 
 // trimming and blank checks
-auto s = asp::str::trim("  hello world  ");            // "hello world"
-auto left = asp::str::trimStart("  hi  ");              // "hi  "
-auto right = asp::str::trimEnd("  hi  ");               // "  hi"
-auto blank = asp::str::isBlank(" \t\n");                // true
+auto s = asp::str::trim("  hello world  ");             // "hello world"
+auto left = asp::str::trimStart("  hi  ");               // "hi  "
+auto right = asp::str::trimEnd("  hi  ");                // "  hi"
+auto blank = asp::str::isBlank(" \t\n");                 // true
 
 // prefix/suffix and splitting
-auto rest = asp::str::stripPrefix("foobar", "foo");     // "bar"
-auto head = asp::str::stripSuffix("foobar", "bar");     // "foo"
-auto [k, v] = *asp::str::splitOnce("key=value", "=");   // "key", "value"
-auto [dir, file] = *asp::str::rsplitOnce("a/b", "/");   // "a", "b"
+auto rest = asp::str::stripPrefix("foobar", "foo");      // "bar"
+auto head = asp::str::stripSuffix("foobar", "bar");      // "foo"
+auto [k, v] = *asp::str::splitOnce("key=value", "=");    // "key", "value"
+auto [dir, file] = *asp::str::rsplitOnce("a/b", "/");    // "a", "b"
 
 // searching (returns std::optional)
-auto pos = asp::str::find("hello world", "world");      // 6
-auto last = asp::str::rfind("abab", "ab");              // 2
-auto any = asp::str::findAnyOf("hello", "lo");          // 2
-auto other = asp::str::findNotAnyOf("  x", " ");        // 2
-auto n = asp::str::count("ababab", "ab");               // 3
-auto has = asp::str::contains("hello", "ell");          // true
-auto ascii = asp::str::isAscii("hello");                // true
+auto pos = asp::str::find("hello world", "world");       // 6
+auto last = asp::str::rfind("abab", "ab");               // 2
+auto any = asp::str::findAnyOf("hello", "lo");           // 2
+auto other = asp::str::findNotAnyOf("  x", " ");         // 2
+auto n = asp::str::count("ababab", "ab");                // 3
+auto has = asp::str::contains("hello", "ell");           // true
+auto ascii = asp::str::isAscii("hello");                 // true
 
 // slicing and case conversion
-auto part = asp::str::slice("hello", 1, -1);            // "ell"
-auto lower = asp::str::toLower("HeLLo");                // "hello"
-auto upper = asp::str::toUpper("HeLLo");                // "HELLO"
-auto eq = asp::str::equalsIgnoreCase("Hello", "hELLO"); // true
-auto snake = asp::str::toSnakeCase("HTTPServer");       // "http_server"
-auto kebab = asp::str::toKebabCase("HTTPServer");       // "http-server"
-auto pascal = asp::str::toPascalCase("http_server");    // "HttpServer"
-auto camel = asp::str::toCamelCase("http_server");      // "httpServer"
+auto part = asp::str::slice("hello", 1, -1);             // "ell"
+auto lower = asp::str::toLower("HeLLo");                 // "hello"
+auto upper = asp::str::toUpper("HeLLo");                 // "HELLO"
+auto eq = asp::str::equalsIgnoreCase("Hello", "hELLO");  // true
+auto snake = asp::str::toSnakeCase("HTTPServer");        // "http_server"
+auto kebab = asp::str::toKebabCase("HTTPServer");        // "http-server"
+auto pascal = asp::str::toPascalCase("http_server");     // "HttpServer"
+auto camel = asp::str::toCamelCase("http_server");       // "httpServer"
 
 // replacing and formatting
-auto replaced = asp::str::replaceAll("a-b-c", "-", "+"); // "a+b+c"
-auto first = asp::str::replaceFirst("a-b-c", "-", "+");  // "a+b-c"
-auto some = asp::str::replaceN("aaaa", "a", "b", 2);     // "bbaa"
-auto joined = asp::str::strCat("n=", 5, " ", 1.5);       // "n=5 1.5"
+auto replaced = asp::str::replaceAll("a-b-c", "-", "+");      // "a+b+c"
+auto first = asp::str::replaceFirst("a-b-c", "-", "+");       // "a+b-c"
+auto some = asp::str::replaceN("aaaa", "a", "b", 2);          // "bbaa"
+auto joined = asp::str::strCat("n=", 5, " ", 1.5);            // "n=5 1.5"
 auto shortened = asp::str::shorten("hello world", 8, "..."); // "hello..."
 
 // character checks (replacements for <cctype>, safe on negative chars)
-auto alpha = asp::str::isAlpha('a');          // true
-auto alnum = asp::str::isAlnum('3');          // true
-auto hex = asp::str::isHexDigit('F');         // true
-auto punct = asp::str::isPunct('!');          // true
-auto space = asp::str::isSpace('\t');         // true
-auto up = asp::str::toUpper('z');             // 'Z'
-auto down = asp::str::toLower('A');           // 'a'
+auto alpha = asp::str::isAlpha('a');  // true
+auto alnum = asp::str::isAlnum('3');  // true
+auto hex = asp::str::isHexDigit('F'); // true
+auto punct = asp::str::isPunct('!');  // true
+auto space = asp::str::isSpace('\t'); // true
+auto up = asp::str::toUpper('z');     // 'Z'
+auto down = asp::str::toLower('A');   // 'a'
 
 // escaping
-auto escaped = asp::str::escapeDefault(std::string_view("a\n\x01", 3)); // a\n\x01
+auto escaped = asp::str::escapeDefault(std::string_view("a\n\x01", 3)); // "a\\n\\x01"
 ```
 
 For iterating over lines, splitting and joining strings, see [`asp::iter`](#iterators).

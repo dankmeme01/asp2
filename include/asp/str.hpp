@@ -21,47 +21,58 @@ concept CharType = std::same_as<C, char> || std::same_as<C, wchar_t> || std::sam
 
 // Replacements for the `<cctype>` functions, safe to use with a negative `char`.
 
-template <CharType C> constexpr bool isSpace(C c) noexcept {
+template <CharType C>
+constexpr bool isSpace(C c) {
     return c == C(' ') || (c >= C('\t') && c <= C('\r'));
 }
-template <CharType C> constexpr bool isDigit(C c) noexcept {
+template <CharType C>
+constexpr bool isDigit(C c) {
     return c >= C('0') && c <= C('9');
 }
-template <CharType C> constexpr bool isUpper(C c) noexcept {
+template <CharType C>
+constexpr bool isUpper(C c) {
     return c >= C('A') && c <= C('Z');
 }
-template <CharType C> constexpr bool isLower(C c) noexcept {
+template <CharType C>
+constexpr bool isLower(C c) {
     return c >= C('a') && c <= C('z');
 }
 
-template <CharType C> constexpr bool isAlpha(C c) noexcept {
+template <CharType C>
+constexpr bool isAlpha(C c) {
     return isUpper(c) || isLower(c);
 }
-template <CharType C> constexpr bool isAlnum(C c) noexcept {
+template <CharType C>
+constexpr bool isAlnum(C c) {
     return isAlpha(c) || isDigit(c);
 }
 
-template <CharType C> constexpr bool isHexDigit(C c) noexcept {
+template <CharType C>
+constexpr bool isHexDigit(C c) {
     return isDigit(c) || (c >= C('a') && c <= C('f')) || (c >= C('A') && c <= C('F'));
 }
 
-template <CharType C> constexpr bool isPunct(C c) noexcept {
+template <CharType C>
+constexpr bool isPunct(C c) {
     return c > C(' ') && c < C(0x7f) && !isAlnum(c);
 }
 
-template <CharType C> constexpr C toLower(C c) noexcept {
+template <CharType C>
+constexpr C toLower(C c) {
     return isUpper(c) ? C(c + (C('a') - C('A'))) : c;
 }
-template <CharType C> constexpr C toUpper(C c) noexcept {
+template <CharType C>
+constexpr C toUpper(C c) {
     return isLower(c) ? C(c - (C('a') - C('A'))) : c;
 }
 
-template <CharType C> constexpr bool isAscii(C c) noexcept {
+template <CharType C>
+constexpr bool isAscii(C c) {
     return std::make_unsigned_t<C>(c) < 0x80;
 }
 
 /// Checks whether every byte is ASCII. Returns `true` for empty strings.
-constexpr bool isAscii(std::string_view s) noexcept {
+constexpr bool isAscii(std::string_view s) {
     return std::ranges::all_of(s, [](char c) { return isAscii(c); });
 }
 
@@ -81,7 +92,7 @@ namespace detail {
     }
 
     template <typename T>
-    size_t appendSize(const T& p) {
+    constexpr size_t appendSize(const T& p) {
         if constexpr (std::is_convertible_v<const T&, std::string_view>) {
             return std::string_view(p).size();
         } else {
@@ -90,45 +101,45 @@ namespace detail {
     }
 }
 
-constexpr std::string_view trimStart(std::string_view s) noexcept {
+constexpr std::string_view trimStart(std::string_view s) {
     while (!s.empty() && isSpace(s.front())) {
         s.remove_prefix(1);
     }
     return s;
 }
 
-constexpr std::string_view trimEnd(std::string_view s) noexcept {
+constexpr std::string_view trimEnd(std::string_view s) {
     while (!s.empty() && isSpace(s.back())) {
         s.remove_suffix(1);
     }
     return s;
 }
 
-constexpr std::string_view trim(std::string_view s) noexcept {
+constexpr std::string_view trim(std::string_view s) {
     return trimStart(trimEnd(s));
 }
 
-constexpr bool isBlank(std::string_view s) noexcept {
+constexpr bool isBlank(std::string_view s) {
     return trim(s).empty();
 }
 
 /// Removes leading bytes found in `chars`.
-constexpr std::string_view trimStartAny(std::string_view s, std::string_view chars) noexcept {
+constexpr std::string_view trimStartAny(std::string_view s, std::string_view chars) {
     size_t pos = s.find_first_not_of(chars);
     return pos == std::string_view::npos ? std::string_view{} : s.substr(pos);
 }
 
-constexpr std::string_view trimEndAny(std::string_view s, std::string_view chars) noexcept {
+constexpr std::string_view trimEndAny(std::string_view s, std::string_view chars) {
     size_t pos = s.find_last_not_of(chars);
     return pos == std::string_view::npos ? std::string_view{} : s.substr(0, pos + 1);
 }
 
-constexpr std::string_view trimAny(std::string_view s, std::string_view chars) noexcept {
+constexpr std::string_view trimAny(std::string_view s, std::string_view chars) {
     return trimStartAny(trimEndAny(s, chars), chars);
 }
 
 /// Returns the part after `prefix`, or an empty view if it doesn't match. Empty `prefix` matches.
-constexpr std::string_view stripPrefix(std::string_view s, std::string_view prefix) noexcept {
+constexpr std::string_view stripPrefix(std::string_view s, std::string_view prefix) {
     if (!s.starts_with(prefix)) {
         return {};
     }
@@ -136,7 +147,7 @@ constexpr std::string_view stripPrefix(std::string_view s, std::string_view pref
 }
 
 /// Returns the part before `suffix`, or an empty view if it doesn't match.
-constexpr std::string_view stripSuffix(std::string_view s, std::string_view suffix) noexcept {
+constexpr std::string_view stripSuffix(std::string_view s, std::string_view suffix) {
     if (!s.ends_with(suffix)) {
         return {};
     }
@@ -144,7 +155,7 @@ constexpr std::string_view stripSuffix(std::string_view s, std::string_view suff
 }
 
 /// Splits at the first `delim` and drops it. Returns `std::nullopt` if there is none.
-constexpr std::optional<std::pair<std::string_view, std::string_view>> splitOnce(std::string_view s, std::string_view delim) noexcept {
+constexpr std::optional<std::pair<std::string_view, std::string_view>> splitOnce(std::string_view s, std::string_view delim) {
     size_t pos = s.find(delim);
     if (pos == std::string_view::npos) {
         return std::nullopt;
@@ -152,7 +163,7 @@ constexpr std::optional<std::pair<std::string_view, std::string_view>> splitOnce
     return std::pair{s.substr(0, pos), s.substr(pos + delim.size())};
 }
 
-constexpr std::optional<std::pair<std::string_view, std::string_view>> rsplitOnce(std::string_view s, std::string_view delim) noexcept {
+constexpr std::optional<std::pair<std::string_view, std::string_view>> rsplitOnce(std::string_view s, std::string_view delim) {
     size_t pos = s.rfind(delim);
     if (pos == std::string_view::npos) {
         return std::nullopt;
@@ -270,12 +281,14 @@ inline std::string toCamelCase(std::string_view s) {
     return out;
 }
 
-constexpr bool equalsIgnoreCase(std::string_view a, std::string_view b) noexcept {
+constexpr bool equalsIgnoreCase(std::string_view a, std::string_view b) {
     return std::ranges::equal(a, b, [](char x, char y) { return toLower(x) == toLower(y); });
 }
 
 /// Escapes non-printable bytes into readable text.
 inline std::string escapeDefault(std::string_view s) {
+    static constexpr std::string_view hexDigits = "0123456789abcdef";
+
     std::string out;
     out.reserve(s.size() * 4);
 
@@ -291,7 +304,9 @@ inline std::string escapeDefault(std::string_view s) {
                 if (c >= 0x20 && c < 0x7f) {
                     out += char(c);
                 } else {
-                    fmt::format_to(std::back_inserter(out), "\\x{:02x}", c);
+                    out += "\\x";
+                    out += hexDigits[c >> 4];
+                    out += hexDigits[c & 0x0f];
                 }
         }
     }
@@ -308,12 +323,12 @@ std::string strCat(const Ts&... parts) {
     return out;
 }
 
-constexpr bool contains(std::string_view s, std::string_view needle, size_t from = 0) noexcept {
+constexpr bool contains(std::string_view s, std::string_view needle, size_t from = 0) {
     return s.find(needle, from) != std::string_view::npos;
 }
 
 /// Counts non-overlapping occurrences of `needle`. Empty `needle` yields 0.
-constexpr size_t count(std::string_view s, std::string_view needle) noexcept {
+constexpr size_t count(std::string_view s, std::string_view needle) {
     if (needle.empty()) {
         return 0;
     }
@@ -327,30 +342,31 @@ constexpr size_t count(std::string_view s, std::string_view needle) noexcept {
 }
 
 /// Like `std::string_view::find`, but returns `std::nullopt` instead of `npos`.
-constexpr std::optional<size_t> find(std::string_view s, std::string_view needle, size_t from = 0) noexcept {
+constexpr std::optional<size_t> find(std::string_view s, std::string_view needle, size_t from = 0) {
     size_t p = s.find(needle, from);
     return p == std::string_view::npos ? std::nullopt : std::optional{p};
 }
 
 /// Like `std::string_view::rfind`, but returns `std::nullopt` instead of `npos`.
-constexpr std::optional<size_t> rfind(std::string_view s, std::string_view needle, size_t from = std::string_view::npos) noexcept {
+constexpr std::optional<size_t> rfind(std::string_view s, std::string_view needle, size_t from = std::string_view::npos) {
     size_t p = s.rfind(needle, from);
     return p == std::string_view::npos ? std::nullopt : std::optional{p};
 }
 
-constexpr std::optional<size_t> findAnyOf(std::string_view s, std::string_view chars, size_t from = 0) noexcept {
+/// Like `std::string_view::find_first_of`, but returns `std::nullopt` instead of `npos`.
+constexpr std::optional<size_t> findAnyOf(std::string_view s, std::string_view chars, size_t from = 0) {
     size_t p = s.find_first_of(chars, from);
     return p == std::string_view::npos ? std::nullopt : std::optional{p};
 }
 
 /// Like `findAnyOf`, but for bytes not in `chars`. Empty `chars` matches index 0.
-constexpr std::optional<size_t> findNotAnyOf(std::string_view s, std::string_view chars, size_t from = 0) noexcept {
+constexpr std::optional<size_t> findNotAnyOf(std::string_view s, std::string_view chars, size_t from = 0) {
     size_t p = s.find_first_not_of(chars, from);
     return p == std::string_view::npos ? std::nullopt : std::optional{p};
 }
 
 /// Returns the part of the string in `[start, end)`. Out of range indices are clamped, and negative ones count from the end like in Python.
-constexpr std::string_view slice(std::string_view s, ptrdiff_t start, ptrdiff_t end = std::numeric_limits<ptrdiff_t>::max()) noexcept {
+constexpr std::string_view slice(std::string_view s, ptrdiff_t start, ptrdiff_t end = std::numeric_limits<ptrdiff_t>::max()) {
     auto n = ptrdiff_t(s.size());
     auto fix = [n](ptrdiff_t i) { return i < 0 ? (i < -n ? ptrdiff_t(0) : std::clamp(i + n, ptrdiff_t(0), n)) : std::clamp(i, ptrdiff_t(0), n); };
 
